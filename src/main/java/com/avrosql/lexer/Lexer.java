@@ -12,13 +12,8 @@ import com.avrosql.lexer.token.TokenType;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Splits SQL text into tokens. Syntax checks are the Parser's job, not the Lexer's.
- * The Lexer only drives the loop; each kind of token is read by its own {@link TokenReader}.
- */
 public final class Lexer {
 
-    /** EOF has no characters in the source. */
     private static final String EOF_TEXT = "";
 
     private final Cursor cursor;
@@ -28,7 +23,7 @@ public final class Lexer {
         this(source, defaultReaders());
     }
 
-    /** Lets callers (mainly tests) supply their own readers. */
+    // package-private so tests can plug in their own readers
     Lexer(String source, List<TokenReader> readers) {
         this.cursor = new Cursor(source);
         this.readers = List.copyOf(readers);
@@ -42,14 +37,8 @@ public final class Lexer {
                 new IdentifierReader());
     }
 
-    /**
-     * Splits the whole input into tokens, ending with EOF.
-     *
-     * @throws LexicalException if a character cannot be part of any token
-     */
     public List<Token> tokenize() throws LexicalException {
         List<Token> tokens = new ArrayList<>();
-        // The only stop condition is reaching the end of the input.
         while (!cursor.isAtEnd()) {
             char c = cursor.peek();
             if (Chars.isWhitespace(c)) {
@@ -62,7 +51,6 @@ public final class Lexer {
         return List.copyOf(tokens);
     }
 
-    /** Hands the token to the first reader that can start with this character. */
     private Token scanToken(char c) throws LexicalException {
         for (TokenReader reader : readers) {
             if (reader.isToken(c)) {

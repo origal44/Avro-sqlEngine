@@ -6,13 +6,8 @@ import com.avrosql.lexer.exception.LexicalException;
 import com.avrosql.lexer.token.Token;
 import com.avrosql.lexer.token.TokenType;
 
-/**
- * The token currently being read: remembers where it started and collects its characters.
- * Readers consume input only through {@link #take()}, so the token text always matches the source.
- */
 public final class TokenBuilder {
 
-    /** A test on a single character, e.g. {@code Chars::isDigit}. */
     @FunctionalInterface
     public interface CharTest {
         boolean test(char c);
@@ -41,46 +36,38 @@ public final class TokenBuilder {
         return cursor.isAtEnd();
     }
 
-    /** Consumes the current character and adds it to the token text. */
     public char take() {
         char c = cursor.advance();
         text.append(c);
         return c;
     }
 
-    /** Takes characters for as long as they pass the test. */
     public void takeWhile(CharTest test) {
         while (test.test(cursor.peek())) {
             take();
         }
     }
 
-    /** The text taken so far. */
     public String text() {
         return text.toString();
     }
 
-    /** Line where the token starts. */
     public int line() {
         return line;
     }
 
-    /** Column where the token starts. */
     public int column() {
         return column;
     }
 
-    /** An error at the start of the token. */
     public LexicalException error(char character) {
         return new LexicalException(character, line, column);
     }
 
-    /** An error at the start of the token, with its own code and problem text. */
     public LexicalException error(ErrorCode code, String problem, char character) {
         return new LexicalException(code, problem, character, line, column);
     }
 
-    /** An error at the cursor's current position (the next character to be read). */
     public LexicalException errorHere(char character) {
         return new LexicalException(character, cursor.line(), cursor.column());
     }
