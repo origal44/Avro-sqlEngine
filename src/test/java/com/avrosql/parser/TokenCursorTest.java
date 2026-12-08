@@ -13,33 +13,33 @@ import java.util.List;
 import static com.avrosql.lexer.token.TokenType.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-class ParserCursorTest {
+class TokenCursorTest {
 
-    private static Parser parser(String source) throws LexicalException {
-        return new Parser(new Lexer(source).tokenize());
+    private static TokenCursor cursor(String source) throws LexicalException {
+        return new TokenCursor(new Lexer(source).tokenize());
     }
 
     @Test
     void rejectsEmptyTokenList() {
-        assertThrows(IllegalArgumentException.class, () -> new Parser(List.of()));
+        assertThrows(IllegalArgumentException.class, () -> new TokenCursor(List.of()));
     }
 
     @Test
     void rejectsTokenListWithoutEof() {
         List<Token> tokens = List.of(new Token(SELECT, "SELECT", 1, 1));
-        assertThrows(IllegalArgumentException.class, () -> new Parser(tokens));
+        assertThrows(IllegalArgumentException.class, () -> new TokenCursor(tokens));
     }
 
     @Test
     void peekDoesNotMove() throws LexicalException {
-        Parser p = parser("SELECT name");
+        TokenCursor p = cursor("SELECT name");
         assertEquals(SELECT, p.peek().type());
         assertEquals(SELECT, p.peek().type());
     }
 
     @Test
     void advanceReturnsCurrentTokenAndMoves() throws LexicalException {
-        Parser p = parser("SELECT name");
+        TokenCursor p = cursor("SELECT name");
         assertEquals(SELECT, p.advance().type());
         assertEquals("name", p.advance().text());
         assertEquals(EOF, p.peek().type());
@@ -47,7 +47,7 @@ class ParserCursorTest {
 
     @Test
     void advanceStaysOnEof() throws LexicalException {
-        Parser p = parser("");
+        TokenCursor p = cursor("");
         assertEquals(EOF, p.advance().type());
         assertEquals(EOF, p.advance().type());
         assertEquals(EOF, p.peek().type());
@@ -55,7 +55,7 @@ class ParserCursorTest {
 
     @Test
     void checkReportsTypeWithoutMoving() throws LexicalException {
-        Parser p = parser("WHERE");
+        TokenCursor p = cursor("WHERE");
         assertFalse(p.check(GROUP));
         assertTrue(p.check(WHERE));
         assertEquals(WHERE, p.peek().type());
@@ -63,21 +63,21 @@ class ParserCursorTest {
 
     @Test
     void matchConsumesOnSuccess() throws LexicalException {
-        Parser p = parser("DESC name");
+        TokenCursor p = cursor("DESC name");
         assertTrue(p.match(DESC));
         assertEquals(IDENTIFIER, p.peek().type());
     }
 
     @Test
     void matchLeavesTokenOnFailure() throws LexicalException {
-        Parser p = parser("name");
+        TokenCursor p = cursor("name");
         assertFalse(p.match(DESC));
         assertEquals(IDENTIFIER, p.peek().type());
     }
 
     @Test
     void expectReturnsConsumedToken() throws LexicalException {
-        Parser p = parser("users;");
+        TokenCursor p = cursor("users;");
         Token table = p.expect(IDENTIFIER);
         assertEquals("users", table.text());
         assertEquals(SEMICOLON, p.peek().type());
@@ -85,14 +85,14 @@ class ParserCursorTest {
 
     @Test
     void expectEofAtEndSucceeds() throws LexicalException {
-        Parser p = parser(";");
+        TokenCursor p = cursor(";");
         p.expect(SEMICOLON);
         assertEquals(EOF, p.expect(EOF).type());
     }
 
     @Test
     void expectFailureAtEofReportsExpectedFoundAndPosition() throws LexicalException {
-        Parser p = parser("SELECT name FROM users");
+        TokenCursor p = cursor("SELECT name FROM users");
         p.advance(); p.advance(); p.advance(); p.advance();
 
         SyntaxException e = assertThrows(SyntaxRuntimeException.class, () -> p.expect(SEMICOLON)).getCause();
@@ -106,7 +106,7 @@ class ParserCursorTest {
 
     @Test
     void expectFailureOnIdentifierShowsItsText() throws LexicalException {
-        Parser p = parser("; blabla");
+        TokenCursor p = cursor("; blabla");
         p.expect(SEMICOLON);
 
         SyntaxException e = assertThrows(SyntaxRuntimeException.class, () -> p.expect(EOF)).getCause();
@@ -116,14 +116,14 @@ class ParserCursorTest {
 
     @Test
     void expectFailureDoesNotMove() throws LexicalException {
-        Parser p = parser("WHERE");
+        TokenCursor p = cursor("WHERE");
         assertThrows(SyntaxRuntimeException.class, () -> p.expect(FROM));
         assertEquals(WHERE, p.peek().type());
     }
 
     @Test
     void positionComesFromFoundTokenOnLaterLine() throws LexicalException {
-        Parser p = parser("SELECT name\n  WHERE");
+        TokenCursor p = cursor("SELECT name\n  WHERE");
         p.advance(); p.advance();
 
         SyntaxException e = assertThrows(SyntaxRuntimeException.class, () -> p.expect(FROM)).getCause();

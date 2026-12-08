@@ -27,10 +27,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class ParseExpressionTest {
 
     private static Expr parse(String source) throws LexicalException, SyntaxException {
-        Parser parser = new Parser(new Lexer(source).tokenize());
+        TokenCursor cursor = new TokenCursor(new Lexer(source).tokenize());
         try {
-            Expr expr = parser.parseExpression();
-            parser.expect(EOF);
+            Expr expr = new ExpressionParser(cursor).parse();
+            cursor.expect(EOF);
             return Unpositioned.of(expr);
         } catch (SyntaxRuntimeException e) {
             throw e.getCause();

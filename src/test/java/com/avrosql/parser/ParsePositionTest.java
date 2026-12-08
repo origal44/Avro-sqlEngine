@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ParsePositionTest {
 
     private static Expr parse(String source) throws LexicalException {
-        return new Parser(new Lexer(source).tokenize()).parseExpression();
+        return new ExpressionParser(new TokenCursor(new Lexer(source).tokenize())).parse();
     }
 
     private static void assertAt(int line, int column, Expr expr) {
