@@ -18,111 +18,85 @@ public final class AstPrinter {
 
     private static final String INDENT = "  ";
 
-    private final StringBuilder out = new StringBuilder();
-    private int depth = 0;
-
     private AstPrinter() {
     }
 
-    public static String print(SelectStatement statement) {
-        AstPrinter printer = new AstPrinter();
-        printer.statement(statement);
-        return printer.out.toString();
-    }
-
-    private void statement(SelectStatement s) {
-        line("SelectStatement");
-        depth++;
+    public static String print(SelectStatement s) {
+        StringBuilder out = new StringBuilder();
+        line(out, 0, "SelectStatement");
+        int depth = 1;
         if (s.distinct()) {
-            line("DISTINCT");
+            line(out, depth, "DISTINCT");
         }
         if (s.selectAll()) {
-            line("SELECT *");
+            line(out, depth, "SELECT *");
         } else {
-            line("SELECT");
-            nested(() -> s.items().forEach(this::item));
+            line(out, depth, "SELECT");
+            s.items().forEach(item -> item(out, depth + 1, item));
         }
-        line("FROM " + s.table());
-        s.where().ifPresent(condition -> clause("WHERE", condition));
+        line(out, depth, "FROM " + s.table());
+        s.where().ifPresent(condition -> node(out, depth, "WHERE", condition));
         if (!s.groupBy().isEmpty()) {
-            line("GROUP BY");
-            nested(() -> s.groupBy().forEach(this::expr));
+            line(out, depth, "GROUP BY");
+            s.groupBy().forEach(e -> expr(out, depth + 1, e));
         }
-        s.having().ifPresent(condition -> clause("HAVING", condition));
+        s.having().ifPresent(condition -> node(out, depth, "HAVING", condition));
         if (!s.orderBy().isEmpty()) {
-            line("ORDER BY");
-            nested(() -> s.orderBy().forEach(this::order));
+            line(out, depth, "ORDER BY");
+            s.orderBy().forEach(item -> order(out, depth + 1, item));
         }
-        s.limit().ifPresent(rows -> line("LIMIT " + rows));
-        s.offset().ifPresent(rows -> line("OFFSET " + rows));
-        depth--;
+        s.limit().ifPresent(rows -> line(out, depth, "LIMIT " + rows));
+        s.offset().ifPresent(rows -> line(out, depth, "OFFSET " + rows));
+        return out.toString();
     }
 
-    private void item(SelectItem item) {
+    private static void item(StringBuilder out, int depth, SelectItem item) {
         if (item.alias().isEmpty()) {
-            expr(item.expression());
+            expr(out, depth, item.expression());
             return;
         }
-        line("AS " + item.alias().get());
-        nested(() -> expr(item.expression()));
+        node(out, depth, "AS " + item.alias().get(), item.expression());
     }
 
-    private void order(OrderItem item) {
-        line(item.direction().name());
-        nested(() -> expr(item.expression()));
-    }
-
-    private void clause(String name, Expr condition) {
-        line(name);
-        nested(() -> expr(condition));
+    private static void order(StringBuilder out, int depth, OrderItem item) {
+        node(out, depth, item.direction().name(), item.expression());
     }
 
     // no default branch: a new Expr type must fail to compile here until it is handled
-    private void expr(Expr expression) {
+    private static void expr(StringBuilder out, int depth, Expr expression) {
         switch (expression) {
-            case ColumnRef c -> line("Column " + c.name());
-            case Literal l -> line("Literal " + literal(l.value()));
-            case Binary b -> node("Binary " + b.op(), b.left(), b.right());
-            case Unary u -> node("Unary " + u.op(), u.operand());
-            case IsNull n -> node("IsNull", n.operand());
-            case Between b -> node("Between", b.value(), b.low(), b.high());
+            case ColumnRef c -> line(out, depth, "Column " + c.name());
+            case Literal l -> line(out, depth, "Literal " + literal(l.value()));
+            case Binary b -> node(out, depth, "Binary " + b.op(), b.left(), b.right());
+            case Unary u -> node(out, depth, "Unary " + u.op(), u.operand());
+            case IsNull n -> node(out, depth, "IsNull", n.operand());
+            case Between b -> node(out, depth, "Between", b.value(), b.low(), b.high());
             case In in -> {
-                line("In");
-                nested(() -> {
-                    expr(in.value());
-                    in.values().forEach(this::expr);
-                });
+                node(out, depth, "In", in.value());
+                in.values().forEach(value -> expr(out, depth + 1, value));
             }
             case Aggregate a -> {
                 if (a.argument().isEmpty()) {
-                    line("Aggregate " + a.function() + "(*)");
+                    line(out, depth, "Aggregate " + a.function() + "(*)");
                 } else {
-                    node("Aggregate " + a.function(), a.argument().get());
+                    node(out, depth, "Aggregate " + a.function(), a.argument().get());
                 }
             }
         }
     }
 
-    private void node(String label, Expr... children) {
-        line(label);
-        nested(() -> {
-            for (Expr child : children) {
-                expr(child);
-            }
-        });
+    private static void node(StringBuilder out, int depth, String label, Expr... children) {
+        line(out, depth, label);
+        for (Expr child : children) {
+            expr(out, depth + 1, child);
+        }
     }
 
     private static String literal(Object value) {
         return value instanceof String text ? "'" + text + "'" : String.valueOf(value).toUpperCase();
     }
 
-    private void nested(Runnable children) {
-        depth++;
-        children.run();
-        depth--;
-    }
-
-    private void line(String text) {
+    private static void line(StringBuilder out, int depth, String text) {
         out.append(INDENT.repeat(depth)).append(text).append(System.lineSeparator());
     }
 }
