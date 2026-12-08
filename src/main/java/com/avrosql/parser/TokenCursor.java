@@ -3,7 +3,6 @@ package com.avrosql.parser;
 import com.avrosql.lexer.token.Token;
 import com.avrosql.lexer.token.TokenType;
 import com.avrosql.parser.exception.SyntaxException;
-import com.avrosql.parser.exception.SyntaxRuntimeException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,7 +48,7 @@ final class TokenCursor {
 
     Token expect(TokenType type) {
         if (!check(type)) {
-            throw new SyntaxRuntimeException(new SyntaxException(type, peek()));
+            throw new SyntaxException(type, peek());
         }
         return advance();
     }

@@ -14,7 +14,6 @@ import com.avrosql.parser.ast.Literal;
 import com.avrosql.parser.ast.Position;
 import com.avrosql.parser.ast.Unary;
 import com.avrosql.parser.exception.SyntaxException;
-import com.avrosql.parser.exception.SyntaxRuntimeException;
 
 import java.util.List;
 import java.util.Locale;
@@ -64,7 +63,7 @@ final class ExpressionParser {
     private void rejectChainedComparison(Token operator) {
         Token next = cursor.peek();
         if (Precedence.of(operator) == Precedence.COMPARISON && Precedence.of(next) == Precedence.COMPARISON) {
-            throw SyntaxRuntimeException.of(ErrorCode.CHAINED_COMPARISON,
+            throw new SyntaxException(ErrorCode.CHAINED_COMPARISON,
                     CHAINED_COMPARISON.formatted(SyntaxException.describe(next)), next);
         }
     }
@@ -105,7 +104,7 @@ final class ExpressionParser {
             case IN -> parseIn(value, cursor.advance());
             case LIKE -> parseLike(value, cursor.advance());
             case BETWEEN -> parseBetween(value, cursor.advance());
-            default -> throw SyntaxRuntimeException.of(ErrorCode.EXPECTED_AFTER_NOT,
+            default -> throw new SyntaxException(ErrorCode.EXPECTED_AFTER_NOT,
                     EXPECTED_AFTER_NOT.formatted(SyntaxException.describe(keyword)), keyword);
         };
         return new Unary(TokenType.NOT, negated, at(not));
@@ -124,7 +123,7 @@ final class ExpressionParser {
             case MINUS -> new Unary(TokenType.MINUS, parse(Precedence.UNARY_MINUS), at(token));
             case NOT -> new Unary(TokenType.NOT, parse(Precedence.NOT), at(token));
             case LEFT_PAREN -> parseParenthesized();
-            default -> throw SyntaxRuntimeException.of(ErrorCode.EXPECTED_EXPRESSION,
+            default -> throw new SyntaxException(ErrorCode.EXPECTED_EXPRESSION,
                     EXPECTED_EXPRESSION.formatted(SyntaxException.describe(token)), token);
         };
     }
@@ -164,7 +163,7 @@ final class ExpressionParser {
         try {
             return Aggregate.Function.valueOf(name.text().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            throw SyntaxRuntimeException.of(ErrorCode.UNKNOWN_FUNCTION, UNKNOWN_FUNCTION.formatted(name.text()),
+            throw new SyntaxException(ErrorCode.UNKNOWN_FUNCTION, UNKNOWN_FUNCTION.formatted(name.text()),
                     name);
         }
     }

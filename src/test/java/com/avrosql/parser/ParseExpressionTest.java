@@ -14,7 +14,6 @@ import com.avrosql.parser.ast.Literal;
 import com.avrosql.parser.ast.Unary;
 import com.avrosql.parser.ast.Unpositioned;
 import com.avrosql.parser.exception.SyntaxException;
-import com.avrosql.parser.exception.SyntaxRuntimeException;
 
 import org.junit.jupiter.api.Test;
 
@@ -28,13 +27,9 @@ class ParseExpressionTest {
 
     private static Expr parse(String source) throws LexicalException, SyntaxException {
         TokenCursor cursor = new TokenCursor(new Lexer(source).tokenize());
-        try {
-            Expr expr = new ExpressionParser(cursor).parse();
-            cursor.expect(EOF);
-            return Unpositioned.of(expr);
-        } catch (SyntaxRuntimeException e) {
-            throw e.getCause();
-        }
+        Expr expr = new ExpressionParser(cursor).parse();
+        cursor.expect(EOF);
+        return Unpositioned.of(expr);
     }
 
     private static SyntaxException assertError(String source, String message) {

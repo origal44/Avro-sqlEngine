@@ -2,14 +2,12 @@ package com.avrosql.lexer.exception;
 
 import com.avrosql.exception.ErrorCode;
 import com.avrosql.exception.QueryException;
-import com.avrosql.lexer.LexicalError;
 
 /**
  * Thrown by {@link com.avrosql.lexer.Lexer#tokenize()} when the input cannot be turned into tokens.
- * Checked, so every caller of the Lexer has to decide what to do with bad input.
  * Carries the character at the reported position and its line and column.
  */
-public final class LexicalException extends QueryException implements LexicalError {
+public final class LexicalException extends QueryException {
 
     private static final String UNEXPECTED_CHARACTER = "Unexpected character '%c'";
 
@@ -26,7 +24,6 @@ public final class LexicalException extends QueryException implements LexicalErr
         this.character = character;
     }
 
-    @Override
     public char character() {
         return character;
     }

@@ -4,7 +4,8 @@ import java.util.Objects;
 
 // Every error caused by the user's query; the REST layer maps all of them to HTTP 400.
 // getMessage() is always "<problem> at line L, column C".
-public abstract class QueryException extends Exception {
+// Unchecked so the recursive-descent parser can throw it from anywhere, lambdas included.
+public abstract class QueryException extends RuntimeException {
 
     private static final String AT_POSITION = "%s at line %d, column %d";
 

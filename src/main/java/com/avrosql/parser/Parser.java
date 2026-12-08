@@ -7,7 +7,6 @@ import com.avrosql.parser.ast.OrderItem;
 import com.avrosql.parser.ast.SelectItem;
 import com.avrosql.parser.ast.SelectStatement;
 import com.avrosql.parser.exception.SyntaxException;
-import com.avrosql.parser.exception.SyntaxRuntimeException;
 
 import java.util.List;
 import java.util.Optional;
@@ -25,12 +24,7 @@ public final class Parser {
     }
 
     public SelectStatement parse() throws SyntaxException {
-        try {
-            return parseSelect();
-        } catch (SyntaxRuntimeException e) {
-            // parse methods throw the unchecked one, callers get the checked one
-            throw e.getCause();
-        }
+        return parseSelect();
     }
 
     // one step per clause, in the order SQL writes them

@@ -4,7 +4,6 @@ import com.avrosql.lexer.Lexer;
 import com.avrosql.lexer.exception.LexicalException;
 import com.avrosql.lexer.token.Token;
 import com.avrosql.parser.exception.SyntaxException;
-import com.avrosql.parser.exception.SyntaxRuntimeException;
 
 import org.junit.jupiter.api.Test;
 
@@ -95,7 +94,7 @@ class TokenCursorTest {
         TokenCursor p = cursor("SELECT name FROM users");
         p.advance(); p.advance(); p.advance(); p.advance();
 
-        SyntaxException e = assertThrows(SyntaxRuntimeException.class, () -> p.expect(SEMICOLON)).getCause();
+        SyntaxException e = assertThrows(SyntaxException.class, () -> p.expect(SEMICOLON));
 
         assertEquals(SEMICOLON, e.expected());
         assertEquals(EOF, e.found().type());
@@ -109,7 +108,7 @@ class TokenCursorTest {
         TokenCursor p = cursor("; blabla");
         p.expect(SEMICOLON);
 
-        SyntaxException e = assertThrows(SyntaxRuntimeException.class, () -> p.expect(EOF)).getCause();
+        SyntaxException e = assertThrows(SyntaxException.class, () -> p.expect(EOF));
 
         assertEquals("Expected EOF but found 'blabla' (IDENTIFIER) at line 1, column 3", e.getMessage());
     }
@@ -117,7 +116,7 @@ class TokenCursorTest {
     @Test
     void expectFailureDoesNotMove() throws LexicalException {
         TokenCursor p = cursor("WHERE");
-        assertThrows(SyntaxRuntimeException.class, () -> p.expect(FROM));
+        assertThrows(SyntaxException.class, () -> p.expect(FROM));
         assertEquals(WHERE, p.peek().type());
     }
 
@@ -126,7 +125,7 @@ class TokenCursorTest {
         TokenCursor p = cursor("SELECT name\n  WHERE");
         p.advance(); p.advance();
 
-        SyntaxException e = assertThrows(SyntaxRuntimeException.class, () -> p.expect(FROM)).getCause();
+        SyntaxException e = assertThrows(SyntaxException.class, () -> p.expect(FROM));
 
         assertEquals(2, e.line());
         assertEquals(3, e.column());

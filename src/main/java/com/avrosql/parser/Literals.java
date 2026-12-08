@@ -3,7 +3,6 @@ package com.avrosql.parser;
 import com.avrosql.exception.ErrorCode;
 import com.avrosql.lexer.token.Token;
 import com.avrosql.parser.exception.SyntaxException;
-import com.avrosql.parser.exception.SyntaxRuntimeException;
 
 // Turns NUMBER and STRING token text into Java values.
 final class Literals {
@@ -26,7 +25,7 @@ final class Literals {
     // for LIMIT and OFFSET
     static long wholeNumber(Token token) {
         if (isDecimal(token)) {
-            throw SyntaxRuntimeException.of(ErrorCode.EXPECTED_INTEGER,
+            throw new SyntaxException(ErrorCode.EXPECTED_INTEGER,
                     EXPECTED_INTEGER.formatted(SyntaxException.describe(token)), token);
         }
         return toLong(token);
@@ -58,7 +57,7 @@ final class Literals {
         return value;
     }
 
-    private static SyntaxRuntimeException numberTooLarge(Token token) {
-        return SyntaxRuntimeException.of(ErrorCode.NUMBER_TOO_LARGE, NUMBER_TOO_LARGE.formatted(token.text()), token);
+    private static SyntaxException numberTooLarge(Token token) {
+        return new SyntaxException(ErrorCode.NUMBER_TOO_LARGE, NUMBER_TOO_LARGE.formatted(token.text()), token);
     }
 }
