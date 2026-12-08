@@ -43,4 +43,15 @@ class ErrorCodeTest {
         assertEquals(2, syntax.line());
         assertEquals(7, syntax.column());
     }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', quoteCharacter = '"', value = {
+            "SELECT # FROM t;     | Unexpected character '#'                    | 1 | 8",
+            "SELECT 'abc FROM t;  | Unterminated string                         | 1 | 8",
+            "SELECT a FROM t WHERE ; | Expected an expression but found ';' (SEMICOLON) | 1 | 23"})
+    void messageIsProblemFollowedByPosition(String sql, String problem, int line, int column) {
+        QueryException e = failure(sql);
+        assertEquals(problem, e.problem());
+        assertEquals(problem + " at line " + line + ", column " + column, e.getMessage());
+    }
 }

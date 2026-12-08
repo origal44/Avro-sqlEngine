@@ -8,7 +8,6 @@ import com.avrosql.lexer.token.TokenType;
 public final class SyntaxException extends QueryException {
 
     private static final String UNEXPECTED_TOKEN = "Expected %s but found %s";
-    private static final String AT_POSITION = "%s at line %d, column %d";
 
     private final TokenType expected;
     private final Token found;
@@ -23,7 +22,7 @@ public final class SyntaxException extends QueryException {
     }
 
     private SyntaxException(ErrorCode code, String problem, TokenType expected, Token found) {
-        super(code, AT_POSITION.formatted(problem, found.line(), found.column()), found.line(), found.column());
+        super(code, problem, found.line(), found.column());
         this.expected = expected;
         this.found = found;
     }

@@ -3,21 +3,30 @@ package com.avrosql.exception;
 import java.util.Objects;
 
 // Every error caused by the user's query; the REST layer maps all of them to HTTP 400.
+// getMessage() is always "<problem> at line L, column C".
 public abstract class QueryException extends Exception {
 
+    private static final String AT_POSITION = "%s at line %d, column %d";
+
     private final ErrorCode code;
+    private final String problem;
     private final int line;
     private final int column;
 
-    protected QueryException(ErrorCode code, String message, int line, int column) {
-        super(message);
+    protected QueryException(ErrorCode code, String problem, int line, int column) {
+        super(AT_POSITION.formatted(problem, line, column));
         this.code = Objects.requireNonNull(code, "code");
+        this.problem = Objects.requireNonNull(problem, "problem");
         this.line = line;
         this.column = column;
     }
 
     public ErrorCode code() {
         return code;
+    }
+
+    public String problem() {
+        return problem;
     }
 
     public int line() {

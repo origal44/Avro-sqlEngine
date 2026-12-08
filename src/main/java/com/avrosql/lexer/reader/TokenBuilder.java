@@ -65,8 +65,8 @@ public final class TokenBuilder {
         return new LexicalRuntimeException(new LexicalException(character, line, column));
     }
 
-    public LexicalRuntimeException error(ErrorCode code, String message, char character) {
-        return new LexicalRuntimeException(new LexicalException(code, message, character, line, column));
+    public LexicalRuntimeException error(ErrorCode code, String problem, char character) {
+        return new LexicalRuntimeException(new LexicalException(code, problem, character, line, column));
     }
 
     public LexicalRuntimeException errorHere(char character) {
