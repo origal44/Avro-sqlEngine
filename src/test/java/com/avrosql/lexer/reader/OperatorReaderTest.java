@@ -123,4 +123,12 @@ class OperatorReaderTest {
         // peek() returns '\0' at the end, which never completes '!='.
         assertThrows(LexicalException.class, () -> lex("!"));
     }
+
+    @Test
+    void readerThrowsTheSameExceptionTheLexerDoes() {
+        LexicalException e = assertThrows(LexicalException.class, () -> new OperatorReader().read(new Cursor("!")));
+
+        assertEquals('!', e.character());
+        assertEquals(1, e.column());
+    }
 }

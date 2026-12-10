@@ -1,5 +1,6 @@
 package com.avrosql.lexer.reader;
 
+import com.avrosql.exception.ErrorCode;
 import com.avrosql.lexer.token.TokenType;
 
 /**
@@ -10,7 +11,7 @@ import com.avrosql.lexer.token.TokenType;
 public final class StringReader extends TokenReader {
 
     private static final char QUOTE = '\'';
-    private static final String UNTERMINATED = "Unterminated string starting at line %d, column %d";
+    private static final String UNTERMINATED = "Unterminated string";
 
     @Override
     public boolean isToken(char c) {
@@ -21,17 +22,14 @@ public final class StringReader extends TokenReader {
     protected TokenType scan(TokenBuilder token) {
         token.take(); // opening quote
 
-        while (true) {
-            if (token.isAtEnd()) {
-                throw token.error(UNTERMINATED.formatted(token.line(), token.column()), QUOTE);
-            }
+        while (!token.isAtEnd()) {
             if (token.take() == QUOTE) {
                 if (token.peek() != QUOTE) {
-                    break; // closing quote
+                    return TokenType.STRING; // closing quote
                 }
                 token.take(); // '' is an escaped quote, keep reading
             }
         }
-        return TokenType.STRING;
+        throw token.error(ErrorCode.UNTERMINATED_STRING, UNTERMINATED, QUOTE);
     }
 }

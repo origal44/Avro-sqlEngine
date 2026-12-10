@@ -1,7 +1,6 @@
 package com.avrosql.lexer;
 
 import com.avrosql.lexer.exception.LexicalException;
-import com.avrosql.lexer.exception.LexicalRuntimeException;
 import com.avrosql.lexer.reader.IdentifierReader;
 import com.avrosql.lexer.reader.NumberReader;
 import com.avrosql.lexer.reader.OperatorReader;
@@ -50,19 +49,14 @@ public final class Lexer {
      */
     public List<Token> tokenize() throws LexicalException {
         List<Token> tokens = new ArrayList<>();
-        try {
-            // The only stop condition is reaching the end of the input.
-            while (!cursor.isAtEnd()) {
-                char c = cursor.peek();
-                if (Chars.isWhitespace(c)) {
-                    cursor.advance(); // must consume, or the loop never ends
-                } else {
-                    tokens.add(scanToken(c));
-                }
+        // The only stop condition is reaching the end of the input.
+        while (!cursor.isAtEnd()) {
+            char c = cursor.peek();
+            if (Chars.isWhitespace(c)) {
+                cursor.advance(); // must consume, or the loop never ends
+            } else {
+                tokens.add(scanToken(c));
             }
-        } catch (LexicalRuntimeException e) {
-            // Readers throw the unchecked form; callers of the Lexer get the checked one.
-            throw e.getCause();
         }
         tokens.add(new Token(TokenType.EOF, EOF_TEXT, cursor.line(), cursor.column()));
         return List.copyOf(tokens);

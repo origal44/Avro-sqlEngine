@@ -1,8 +1,8 @@
 package com.avrosql.lexer.reader;
 
+import com.avrosql.exception.ErrorCode;
 import com.avrosql.lexer.Cursor;
 import com.avrosql.lexer.exception.LexicalException;
-import com.avrosql.lexer.exception.LexicalRuntimeException;
 import com.avrosql.lexer.token.Token;
 import com.avrosql.lexer.token.TokenType;
 
@@ -71,18 +71,18 @@ public final class TokenBuilder {
     }
 
     /** An error at the start of the token. */
-    public LexicalRuntimeException error(char character) {
-        return new LexicalRuntimeException(new LexicalException(character, line, column));
+    public LexicalException error(char character) {
+        return new LexicalException(character, line, column);
     }
 
-    /** An error at the start of the token, with a custom message. */
-    public LexicalRuntimeException error(String message, char character) {
-        return new LexicalRuntimeException(new LexicalException(message, character, line, column));
+    /** An error at the start of the token, with its own code and problem text. */
+    public LexicalException error(ErrorCode code, String problem, char character) {
+        return new LexicalException(code, problem, character, line, column);
     }
 
     /** An error at the cursor's current position (the next character to be read). */
-    public LexicalRuntimeException errorHere(char character) {
-        return new LexicalRuntimeException(new LexicalException(character, cursor.line(), cursor.column()));
+    public LexicalException errorHere(char character) {
+        return new LexicalException(character, cursor.line(), cursor.column());
     }
 
     Token build(TokenType type) {

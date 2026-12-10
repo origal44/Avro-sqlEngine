@@ -102,7 +102,7 @@ class StringReaderTest {
         assertEquals('\'', e.character());
         assertEquals(1, e.line());
         assertEquals(3, e.column());
-        assertEquals("Unterminated string starting at line 1, column 3", e.getMessage());
+        assertEquals("Unterminated string at line 1, column 3", e.getMessage());
     }
 
     @Test
