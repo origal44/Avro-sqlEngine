@@ -23,14 +23,14 @@ public final class IdentifierReader extends TokenReader {
             .collect(Collectors.toUnmodifiableMap(TokenType::name, Function.identity()));
 
     @Override
-    public boolean isToken(char c) {
-        return Chars.isLetter(c);
+    public boolean isToken(char character) {
+        return Chars.isLetter(character);
     }
 
     @Override
     protected TokenType scan(TokenBuilder token) {
         // Read the whole word first, so "orders" is never cut into ORDER + "s".
-        token.takeWhile(c -> Chars.isLetter(c) || Chars.isDigit(c));
+        token.takeWhile(character -> Chars.isLetter(character) || Chars.isDigit(character));
 
         // Locale.ROOT: in a Turkish locale "limit".toUpperCase() would be "LİMİT" and miss the table.
         return KEYWORDS.getOrDefault(token.text().toUpperCase(Locale.ROOT), TokenType.IDENTIFIER);

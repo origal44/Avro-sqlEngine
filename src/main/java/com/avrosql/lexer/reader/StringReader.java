@@ -14,8 +14,8 @@ public final class StringReader extends TokenReader {
     private static final String UNTERMINATED = "Unterminated string";
 
     @Override
-    public boolean isToken(char c) {
-        return c == QUOTE;
+    public boolean isToken(char character) {
+        return character == QUOTE;
     }
 
     @Override
@@ -30,6 +30,6 @@ public final class StringReader extends TokenReader {
                 token.take(); // '' is an escaped quote, keep reading
             }
         }
-        throw token.error(ErrorCode.UNTERMINATED_STRING, UNTERMINATED, QUOTE);
+        throw token.errorAtStart(ErrorCode.UNTERMINATED_STRING, UNTERMINATED, QUOTE);
     }
 }

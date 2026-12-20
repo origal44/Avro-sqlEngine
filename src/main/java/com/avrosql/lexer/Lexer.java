@@ -51,11 +51,11 @@ public final class Lexer {
         List<Token> tokens = new ArrayList<>();
         // The only stop condition is reaching the end of the input.
         while (!cursor.isAtEnd()) {
-            char c = cursor.peek();
-            if (Chars.isWhitespace(c)) {
+            char current = cursor.peek();
+            if (Chars.isWhitespace(current)) {
                 cursor.advance(); // must consume, or the loop never ends
             } else {
-                tokens.add(scanToken(c));
+                tokens.add(scanToken(current));
             }
         }
         tokens.add(new Token(TokenType.EOF, EOF_TEXT, cursor.line(), cursor.column()));
@@ -63,12 +63,12 @@ public final class Lexer {
     }
 
     /** Hands the token to the first reader that can start with this character. */
-    private Token scanToken(char c) throws LexicalException {
+    private Token scanToken(char firstChar) throws LexicalException {
         for (TokenReader reader : readers) {
-            if (reader.isToken(c)) {
+            if (reader.isToken(firstChar)) {
                 return reader.read(cursor);
             }
         }
-        throw new LexicalException(c, cursor.line(), cursor.column());
+        throw new LexicalException(firstChar, cursor.line(), cursor.column());
     }
 }

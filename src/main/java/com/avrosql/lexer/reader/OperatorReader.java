@@ -21,8 +21,8 @@ public final class OperatorReader extends TokenReader {
             .collect(Collectors.joining());
 
     @Override
-    public boolean isToken(char c) {
-        return START_CHARACTERS.indexOf(c) >= 0;
+    public boolean isToken(char character) {
+        return START_CHARACTERS.indexOf(character) >= 0;
     }
 
     @Override
@@ -38,7 +38,7 @@ public final class OperatorReader extends TokenReader {
         // A start character that is not a symbol by itself, e.g. '!' without '='.
         TokenType oneCharType = SYMBOLS.get(String.valueOf(first));
         if (oneCharType == null) {
-            throw token.error(first);
+            throw token.errorAtStart(first);
         }
         return oneCharType;
     }

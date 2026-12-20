@@ -11,15 +11,15 @@ public final class Chars {
     private Chars() {
     }
 
-    public static boolean isWhitespace(char c) {
-        return c == ' ' || c == '\t' || c == '\r' || c == NEWLINE;
+    public static boolean isWhitespace(char character) {
+        return character == ' ' || character == '\t' || character == '\r' || character == NEWLINE;
     }
 
-    public static boolean isLetter(char c) {
-        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
+    public static boolean isLetter(char character) {
+        return (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z') || character == '_';
     }
 
-    public static boolean isDigit(char c) {
-        return c >= '0' && c <= '9';
+    public static boolean isDigit(char character) {
+        return character >= '0' && character <= '9';
     }
 }

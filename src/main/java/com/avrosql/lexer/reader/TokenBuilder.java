@@ -15,7 +15,7 @@ public final class TokenBuilder {
     /** A test on a single character, e.g. {@code Chars::isDigit}. */
     @FunctionalInterface
     public interface CharTest {
-        boolean test(char c);
+        boolean test(char character);
     }
 
     private final Cursor cursor;
@@ -43,9 +43,9 @@ public final class TokenBuilder {
 
     /** Consumes the current character and adds it to the token text. */
     public char take() {
-        char c = cursor.advance();
-        text.append(c);
-        return c;
+        char character = cursor.advance();
+        text.append(character);
+        return character;
     }
 
     /** Takes characters for as long as they pass the test. */
@@ -70,18 +70,16 @@ public final class TokenBuilder {
         return column;
     }
 
-    /** An error at the start of the token. */
-    public LexicalException error(char character) {
+    public LexicalException errorAtStart(char character) {
         return new LexicalException(character, line, column);
     }
 
-    /** An error at the start of the token, with its own code and problem text. */
-    public LexicalException error(ErrorCode code, String problem, char character) {
+    public LexicalException errorAtStart(ErrorCode code, String problem, char character) {
         return new LexicalException(code, problem, character, line, column);
     }
 
-    /** An error at the cursor's current position (the next character to be read). */
-    public LexicalException errorHere(char character) {
+    // the next character to be read, not the token start
+    public LexicalException errorAtCursor(char character) {
         return new LexicalException(character, cursor.line(), cursor.column());
     }
 

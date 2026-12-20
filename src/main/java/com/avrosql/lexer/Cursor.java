@@ -37,14 +37,14 @@ public final class Cursor {
         if (isAtEnd()) {
             throw new IllegalStateException("advance() called at end of input");
         }
-        char c = source.charAt(current++);
-        if (c == Chars.NEWLINE) {
+        char character = source.charAt(current++);
+        if (character == Chars.NEWLINE) {
             line++;
             column = 1;
         } else {
             column++;
         }
-        return c;
+        return character;
     }
 
     public int line() {

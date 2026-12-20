@@ -15,7 +15,7 @@ import com.avrosql.lexer.token.TokenType;
 public abstract class TokenReader {
 
     /** Whether a token of this kind can start with the given character. */
-    public abstract boolean isToken(char c);
+    public abstract boolean isToken(char character);
 
     /**
      * Reads one token starting at the cursor's current position.
