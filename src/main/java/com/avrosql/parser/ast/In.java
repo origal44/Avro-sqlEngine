@@ -11,7 +11,7 @@ public record In(Expr value, List<Expr> values, Position position) implements Ex
         Objects.requireNonNull(value, "value");
         values = List.copyOf(values);
         if (values.isEmpty()) {
-            throw new IllegalArgumentException("IN list must not be empty");
+            throw new InvalidAstException("IN list must not be empty");
         }
     }
 

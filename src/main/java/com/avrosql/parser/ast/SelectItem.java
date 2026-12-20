@@ -10,7 +10,7 @@ public record SelectItem(Expr expression, Optional<String> alias) {
         Objects.requireNonNull(expression, "expression");
         Objects.requireNonNull(alias, "alias");
         if (alias.isPresent() && alias.get().isBlank()) {
-            throw new IllegalArgumentException("alias must not be blank");
+            throw new InvalidAstException("alias must not be blank");
         }
     }
 

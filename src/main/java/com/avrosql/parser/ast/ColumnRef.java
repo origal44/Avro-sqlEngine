@@ -8,7 +8,7 @@ public record ColumnRef(String name, Position position) implements Expr {
         Objects.requireNonNull(position, "position");
         Objects.requireNonNull(name, "name");
         if (name.isBlank()) {
-            throw new IllegalArgumentException("column name must not be blank");
+            throw new InvalidAstException("column name must not be blank");
         }
     }
 

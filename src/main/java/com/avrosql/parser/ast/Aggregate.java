@@ -13,7 +13,7 @@ public record Aggregate(Function function, Optional<Expr> argument, Position pos
         Objects.requireNonNull(function, "function");
         Objects.requireNonNull(argument, "argument");
         if (argument.isEmpty() && function != Function.COUNT) {
-            throw new IllegalArgumentException("only COUNT can take *");
+            throw new InvalidAstException("only COUNT can take *");
         }
     }
 

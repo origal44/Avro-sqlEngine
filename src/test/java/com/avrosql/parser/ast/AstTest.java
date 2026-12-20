@@ -72,7 +72,7 @@ class AstTest {
         values.add(new Literal(2L));
 
         assertEquals(1, in.values().size());
-        assertThrows(IllegalArgumentException.class, () -> new In(new ColumnRef("id"), List.of()));
+        assertThrows(InvalidAstException.class, () -> new In(new ColumnRef("id"), List.of()));
     }
 
     @Test
@@ -84,7 +84,7 @@ class AstTest {
 
     @Test
     void onlyCountCanTakeStar() {
-        assertThrows(IllegalArgumentException.class, () -> new Aggregate(Aggregate.Function.SUM, Optional.empty()));
+        assertThrows(InvalidAstException.class, () -> new Aggregate(Aggregate.Function.SUM, Optional.empty()));
         assertThrows(NullPointerException.class, () -> new Aggregate(null, Optional.empty()));
     }
 
@@ -109,7 +109,7 @@ class AstTest {
 
     @Test
     void columnRefRejectsBlankOrNullName() {
-        assertThrows(IllegalArgumentException.class, () -> new ColumnRef(" "));
+        assertThrows(InvalidAstException.class, () -> new ColumnRef(" "));
         assertThrows(NullPointerException.class, () -> new ColumnRef(null));
     }
 
@@ -124,13 +124,13 @@ class AstTest {
     @Test
     void literalRejectsInteger() {
         // 30 is an Integer, and Literal(30) would never equal Literal(30L)
-        assertThrows(IllegalArgumentException.class, () -> new Literal(30));
+        assertThrows(InvalidAstException.class, () -> new Literal(30));
     }
 
     @Test
     void literalRejectsOtherTypes() {
-        assertThrows(IllegalArgumentException.class, () -> new Literal(1.5f));
-        assertThrows(IllegalArgumentException.class, () -> new Literal(new Object()));
+        assertThrows(InvalidAstException.class, () -> new Literal(1.5f));
+        assertThrows(InvalidAstException.class, () -> new Literal(new Object()));
     }
 
     @Test
@@ -146,7 +146,7 @@ class AstTest {
     void cannotSelectAllAndListItems() {
         // the shape of "SELECT name, * FROM users"
         List<SelectItem> items = List.of(SelectItem.of(new ColumnRef("name")));
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(InvalidAstException.class,
                 () -> new SelectStatement(false, true, items, "users", Optional.empty(), List.of(), Optional.empty(), List.of(),
                         Optional.empty(), Optional.empty()));
     }
@@ -164,7 +164,7 @@ class AstTest {
     void selectItemAlias() {
         assertEquals(Optional.empty(), SelectItem.of(new ColumnRef("a")).alias());
         assertEquals(Optional.of("total"), SelectItem.as(new ColumnRef("a"), "total").alias());
-        assertThrows(IllegalArgumentException.class, () -> SelectItem.as(new ColumnRef("a"), " "));
+        assertThrows(InvalidAstException.class, () -> SelectItem.as(new ColumnRef("a"), " "));
         assertThrows(NullPointerException.class, () -> SelectItem.of(null));
     }
 
@@ -184,7 +184,7 @@ class AstTest {
 
     @Test
     void selectListMustNotBeEmpty() {
-        assertThrows(IllegalArgumentException.class, () -> SelectStatement.of(List.of(), "users"));
+        assertThrows(InvalidAstException.class, () -> SelectStatement.of(List.of(), "users"));
     }
 
     @Test
@@ -240,7 +240,7 @@ class AstTest {
     }
     @Test
     void offsetNeedsLimit() {
-        assertThrows(IllegalArgumentException.class, () -> SelectStatement.all("t").withOffset(5));
+        assertThrows(InvalidAstException.class, () -> SelectStatement.all("t").withOffset(5));
         SelectStatement s = SelectStatement.all("t").withLimit(10).withOffset(5);
         assertEquals(Optional.of(10L), s.limit());
         assertEquals(Optional.of(5L), s.offset());
@@ -248,8 +248,8 @@ class AstTest {
 
     @Test
     void limitAndOffsetMustNotBeNegative() {
-        assertThrows(IllegalArgumentException.class, () -> SelectStatement.all("t").withLimit(-1));
-        assertThrows(IllegalArgumentException.class, () -> SelectStatement.all("t").withLimit(1).withOffset(-1));
+        assertThrows(InvalidAstException.class, () -> SelectStatement.all("t").withLimit(-1));
+        assertThrows(InvalidAstException.class, () -> SelectStatement.all("t").withLimit(1).withOffset(-1));
     }
 
     @Test
@@ -266,7 +266,7 @@ class AstTest {
     @Test
     void positionRejectsNullAndNegative() {
         assertThrows(NullPointerException.class, () -> new ColumnRef("age", null));
-        assertThrows(IllegalArgumentException.class, () -> new Position(-1, 1));
+        assertThrows(InvalidAstException.class, () -> new Position(-1, 1));
     }
 
     @Test

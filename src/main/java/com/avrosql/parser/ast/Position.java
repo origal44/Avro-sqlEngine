@@ -7,7 +7,7 @@ public record Position(int line, int column) {
 
     public Position {
         if (line < 0 || column < 0) {
-            throw new IllegalArgumentException("line and column must not be negative");
+            throw new InvalidAstException("line and column must not be negative");
         }
     }
 }

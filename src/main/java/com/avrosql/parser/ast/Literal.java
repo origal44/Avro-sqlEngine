@@ -9,7 +9,7 @@ public record Literal(Object value, Position position) implements Expr {
         Objects.requireNonNull(position, "position");
         if (value != null && !(value instanceof Long || value instanceof Double || value instanceof String
                 || value instanceof Boolean)) {
-            throw new IllegalArgumentException("unsupported literal type: " + value.getClass().getSimpleName());
+            throw new InvalidAstException("unsupported literal type: " + value.getClass().getSimpleName());
         }
     }
 

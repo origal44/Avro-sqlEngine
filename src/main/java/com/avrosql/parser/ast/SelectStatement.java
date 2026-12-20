@@ -19,16 +19,16 @@ public record SelectStatement(boolean distinct, boolean selectAll, List<SelectIt
         Objects.requireNonNull(limit, "limit");
         Objects.requireNonNull(offset, "offset");
         if (selectAll && !items.isEmpty()) {
-            throw new IllegalArgumentException("SELECT * cannot also list columns");
+            throw new InvalidAstException("SELECT * cannot also list columns");
         }
         if (!selectAll && items.isEmpty()) {
-            throw new IllegalArgumentException("select list must not be empty");
+            throw new InvalidAstException("select list must not be empty");
         }
         if (offset.isPresent() && limit.isEmpty()) {
-            throw new IllegalArgumentException("OFFSET needs LIMIT");
+            throw new InvalidAstException("OFFSET needs LIMIT");
         }
         if (limit.orElse(0L) < 0 || offset.orElse(0L) < 0) {
-            throw new IllegalArgumentException("LIMIT and OFFSET must not be negative");
+            throw new InvalidAstException("LIMIT and OFFSET must not be negative");
         }
     }
 
