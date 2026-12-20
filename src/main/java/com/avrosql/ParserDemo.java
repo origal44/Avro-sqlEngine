@@ -6,16 +6,9 @@ import com.avrosql.exception.QueryException;
 import com.avrosql.lexer.Lexer;
 import com.avrosql.parser.Parser;
 
-public final class ParserDemo {
+import static com.avrosql.ParserDemoText.*;
 
-    private static final String BANNER = "=== Avro SQL Parser ===";
-    private static final String INTRO = "Type a query on one line, ending with ';', and press Enter.\n"
-            + "Enter an empty line to exit.";
-    private static final String PROMPT = "sql> ";
-    private static final String INDENT = "  ";
-    private static final String ERROR_MARKER = "^";
-    private static final String ERROR_LABEL = "Error: ";
-    private static final String GOODBYE = "Goodbye.";
+public final class ParserDemo {
 
     public static void main(String[] args) {
         run(new Terminal(System.in, System.out));
@@ -24,6 +17,7 @@ public final class ParserDemo {
     static void run(Terminal terminal) {
         terminal.println(BANNER);
         terminal.println(INTRO);
+        terminal.println(EXIT_HINT);
         while (true) {
             String sql = terminal.readLine(PROMPT);
             if (sql == null || sql.isBlank()) {
@@ -31,7 +25,7 @@ public final class ParserDemo {
                 return;
             }
             terminal.println(describe(sql));
-            terminal.println("Enter an empty line to exit.");
+            terminal.println(EXIT_HINT);
         }
     }
 

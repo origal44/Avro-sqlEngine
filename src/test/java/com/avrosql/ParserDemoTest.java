@@ -68,7 +68,7 @@ class ParserDemoTest {
     @Test
     void emptyLineOrEndOfInputExits() {
         String output = run("SELECT * FROM t;", "");
-        assertTrue(output.contains("=== Avro SQL Parser ==="));
+        assertTrue(output.contains(ParserDemoText.BANNER));
         assertTrue(output.contains("SELECT *"));
         assertTrue(output.endsWith("Goodbye." + NL));
         assertTrue(run().contains("Goodbye."));
