@@ -2,9 +2,12 @@ package com.avrosql;
 
 import com.avrosql.cli.AstPrinter;
 import com.avrosql.cli.Terminal;
+import com.avrosql.cli.TreeDrawer;
 import com.avrosql.exception.QueryException;
 import com.avrosql.lexer.Lexer;
 import com.avrosql.parser.Parser;
+import com.avrosql.parser.ast.Expr;
+import com.avrosql.parser.ast.SelectStatement;
 
 import static com.avrosql.ParserDemoText.*;
 
@@ -29,13 +32,23 @@ public final class ParserDemo {
         }
     }
 
-    // the tree, or the query with a ^ under the bad spot
+    // the tree and a drawing of WHERE, or the query with a ^ under the bad spot
     static String describe(String sql) {
         try {
-            return AstPrinter.print(new Parser(new Lexer(sql).tokenize()).parse());
+            SelectStatement statement = new Parser(new Lexer(sql).tokenize()).parse();
+            return AstPrinter.print(statement) + statement.where().map(ParserDemo::drawWhere).orElse("");
         } catch (QueryException e) {
             return pointAt(sql, e.column(), e.getMessage());
         }
+    }
+
+    private static String drawWhere(Expr condition) {
+        StringBuilder out = new StringBuilder(System.lineSeparator())
+                .append(WHERE_HEADING).append(System.lineSeparator());
+        for (String line : TreeDrawer.draw(condition)) {
+            out.append(INDENT).append(line).append(System.lineSeparator());
+        }
+        return out.toString();
     }
 
     private static String pointAt(String sql, int column, String message) {

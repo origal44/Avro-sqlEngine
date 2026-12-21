@@ -44,10 +44,24 @@ class ParserDemoTest {
                 "      Column c",
                 "  LIMIT 10",
                 "  OFFSET 2",
+                "",
+                "WHERE as a tree:",
+                "     >",
+                "    / \\",
+                "  age  18",
                 "");
         assertEquals(expected, ParserDemo.describe(
                 "SELECT DISTINCT city, COUNT(*) AS c FROM users WHERE age > 18 GROUP BY city "
                         + "ORDER BY c DESC LIMIT 10 OFFSET 2;"));
+    }
+
+    @Test
+    void withoutWhereThereIsNoDrawing() {
+        assertEquals(String.join(NL,
+                "SelectStatement",
+                "  SELECT *",
+                "  FROM t",
+                ""), ParserDemo.describe("SELECT * FROM t;"));
     }
 
     @Test
