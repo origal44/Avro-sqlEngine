@@ -1,6 +1,6 @@
 package com.avrosql.service;
 
-import com.avrosql.lexer.exception.LexicalRuntimeException;
+import com.avrosql.lexer.exception.LexicalException;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,14 +18,14 @@ class StubQueryServiceTest {
 
     @Test
     void unterminatedStringComesFromTheRealLexer() {
-        var e = assertThrows(LexicalRuntimeException.class, () -> service.execute("SELECT 'oops FROM t"));
+        var e = assertThrows(LexicalException.class, () -> service.execute("SELECT 'oops FROM t"));
         assertEquals(1, e.line());
         assertEquals(8, e.column());
     }
 
     @Test
     void unexpectedCharacterComesFromTheRealLexer() {
-        var e = assertThrows(LexicalRuntimeException.class, () -> service.execute("SELECT # FROM t"));
+        var e = assertThrows(LexicalException.class, () -> service.execute("SELECT # FROM t"));
         assertEquals('#', e.character());
         assertEquals(8, e.column());
     }

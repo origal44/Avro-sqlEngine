@@ -1,8 +1,6 @@
 package com.avrosql.service;
 
 import com.avrosql.lexer.Lexer;
-import com.avrosql.lexer.exception.LexicalException;
-import com.avrosql.lexer.exception.LexicalRuntimeException;
 
 import java.util.Arrays;
 import java.util.List;
@@ -16,12 +14,8 @@ public final class StubQueryService implements QueryService {
 
     @Override
     public QueryResult execute(String sql) {
-        try {
-            // New Lexer per call: it holds per-query state and requests run in parallel.
-            new Lexer(sql).tokenize();
-        } catch (LexicalException e) {
-            throw new LexicalRuntimeException(e);
-        }
+        // New Lexer per call: it holds per-query state and requests run in parallel.
+        new Lexer(sql).tokenize();
         return SAMPLE;
     }
 }

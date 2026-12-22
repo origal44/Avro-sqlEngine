@@ -1,7 +1,7 @@
 package com.avrosql.server;
 
-import com.avrosql.lexer.LexicalError;
-import com.avrosql.lexer.exception.LexicalRuntimeException;
+import com.avrosql.exception.QueryException;
+import com.avrosql.lexer.exception.LexicalException;
 import com.avrosql.service.QueryService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import io.javalin.Javalin;
@@ -37,7 +37,7 @@ public final class QueryServer {
             ctx.json(service.execute(sql));
         });
 
-        app.exception(LexicalRuntimeException.class, (e, ctx) -> queryError(ctx, "LexicalError", e.getMessage(), e));
+        app.exception(LexicalException.class, (e, ctx) -> queryError(ctx, "LexicalError", e.getMessage(), e));
         app.exception(BadRequestException.class, (e, ctx) ->
                 ctx.status(400).json(ErrorResponse.of("BadRequest", e.getMessage(), null)));
         app.exception(Exception.class, (e, ctx) -> {
@@ -60,7 +60,7 @@ public final class QueryServer {
         return request.sql();
     }
 
-    private static void queryError(Context ctx, String type, String message, LexicalError where) {
+    private static void queryError(Context ctx, String type, String message, QueryException where) {
         String sql = ctx.attribute(SQL_ATTRIBUTE);
         ctx.status(400).json(ErrorResponse.of(type, message, ErrorPositions.offset(sql, where.line(), where.column())));
     }
