@@ -53,10 +53,10 @@ Tests mirror this layout under `src/test/java`. Helpers used only inside one pac
 
 ## Errors
 
-Every error caused by the user's query extends `QueryException` (unchecked). Its message is always `"<problem> at line L, column C"`, and it carries:
+Every error caused by the user's query extends `QueryException` (unchecked). Its message is `"<problem> at line L, column C"`, and it carries:
 
 - `code()`: an `ErrorCode` enum value (e.g. `UNEXPECTED_TOKEN`, `UNTERMINATED_STRING`) naming *what kind* of mistake it is. Codes are stable; message text is not, so it can be reworded freely.
-- `line()` and `column()`: *where* the mistake is, 1-based, pointing at the first character of the bad token. The CLI uses the column to draw a `^` under it.
+- `line()` and `column()`: *where* the mistake is, 1-based, pointing at the first character of the bad token. The CLI uses the column to draw a `^` under it. Both are 0 when the position is unknown, and the message then leaves it out.
 - `problem()`: the message without the position.
 
 Tests check `code()`, `line()` and `column()`, never the message text. For example, `SELECT a FROM t\nWHERE ;` must fail with `EXPECTED_EXPRESSION` at line 2, column 7. A new kind of error gets a new `ErrorCode` and a row in `ErrorCodeTest`.
