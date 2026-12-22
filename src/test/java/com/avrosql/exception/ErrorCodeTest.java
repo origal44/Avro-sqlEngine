@@ -3,7 +3,10 @@ package com.avrosql.exception;
 import com.avrosql.lexer.Lexer;
 import com.avrosql.lexer.exception.LexicalException;
 import com.avrosql.parser.Parser;
+import com.avrosql.parser.ast.SelectStatement;
 import com.avrosql.parser.exception.SyntaxException;
+import com.avrosql.validator.StubCatalog;
+import com.avrosql.validator.Validator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -29,6 +32,24 @@ class ErrorCodeTest {
             "SELECT LENGTH(a) FROM t;                  | UNKNOWN_FUNCTION"})
     void everyLexerAndParserErrorHasACode(String sql, ErrorCode code) {
         assertEquals(code, failure(sql).code());
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "SELECT a FROM missing;                            | TABLE_NOT_FOUND",
+            "SELECT phone FROM users;                          | UNKNOWN_COLUMN",
+            "SELECT age AS x, name AS x FROM users ORDER BY x; | AMBIGUOUS_COLUMN",
+            "SELECT tags FROM users;                           | UNSUPPORTED_COLUMN_TYPE",
+            "SELECT name + 5 FROM users;                       | TYPE_MISMATCH",
+            "SELECT name, COUNT(*) FROM users;                 | NOT_GROUPED",
+            "SELECT name FROM users WHERE COUNT(*) > 2;        | AGGREGATE_IN_WHERE",
+            "SELECT city FROM users GROUP BY COUNT(*);         | AGGREGATE_IN_GROUP_BY",
+            "SELECT COUNT(SUM(age)) FROM users;                | NESTED_AGGREGATE",
+            "SELECT DISTINCT name FROM users ORDER BY age;     | ORDER_BY_NOT_IN_SELECT"})
+    void everyValidatorErrorHasACode(String sql, ErrorCode code) {
+        SelectStatement statement = new Parser(new Lexer(sql).tokenize()).parse();
+        Validator validator = new Validator(new StubCatalog());
+        assertEquals(code, assertThrows(QueryException.class, () -> validator.validate(statement)).code());
     }
 
     @Test
