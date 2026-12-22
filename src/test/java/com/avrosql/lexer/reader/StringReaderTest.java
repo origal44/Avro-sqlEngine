@@ -27,8 +27,6 @@ class StringReaderTest {
         return new Token(type, text, 1, column);
     }
 
-    // --- The reader on its own ---
-
     @ParameterizedTest
     @ValueSource(strings = {"'abc'", "''", "'it''s'", "''''", "'a b  c'"})
     void readsWholeStringAsRawText(String text) {
@@ -45,8 +43,6 @@ class StringReaderTest {
         assertEquals(token(STRING, "'abc'", 1), reader.read(cursor));
         assertEquals(')', cursor.peek());
     }
-
-    // --- Through the Lexer ---
 
     @Test
     void semicolonInsideStringDoesNotStopReading() throws LexicalException {
@@ -102,7 +98,7 @@ class StringReaderTest {
         assertEquals('\'', e.character());
         assertEquals(1, e.line());
         assertEquals(3, e.column());
-        assertEquals("Unterminated string starting at line 1, column 3", e.getMessage());
+        assertEquals("Unterminated string at line 1, column 3", e.getMessage());
     }
 
     @Test
