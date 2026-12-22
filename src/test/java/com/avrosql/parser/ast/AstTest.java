@@ -152,6 +152,25 @@ class AstTest {
     }
 
     @Test
+    void onlySelectAllCanHaveAStarPosition() {
+        List<SelectItem> items = List.of(SelectItem.of(new ColumnRef("name")));
+        assertThrows(InvalidAstException.class,
+                () -> new SelectStatement(false, false, items, "users", Optional.empty(), List.of(), Optional.empty(), List.of(),
+                        Optional.empty(), Optional.empty(), new Position(1, 8)));
+    }
+
+    @Test
+    void changingAClauseKeepsTheStarPosition() {
+        Position star = new Position(1, 8);
+        Expr condition = new ColumnRef("active");
+        SelectStatement s = new SelectStatement(false, true, List.of(), "users", Optional.empty(), List.of(),
+                Optional.empty(), List.of(), Optional.empty(), Optional.empty(), star);
+        SelectStatement changed = s.withDistinct().withWhere(condition).withGroupBy(List.of(condition))
+                .withHaving(condition).withOrderBy(List.of(OrderItem.asc(condition))).withLimit(10).withOffset(5);
+        assertEquals(star, changed.starPosition());
+    }
+
+    @Test
     void withDistinctKeepsEverythingElse() {
         Expr condition = new Binary(new ColumnRef("age"), TokenType.GREATER, new Literal(30L));
         SelectStatement s = SelectStatement.all("users").withWhere(condition).withDistinct();

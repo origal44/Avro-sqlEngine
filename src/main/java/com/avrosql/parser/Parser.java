@@ -4,6 +4,7 @@ import com.avrosql.lexer.token.Token;
 import com.avrosql.lexer.token.TokenType;
 import com.avrosql.parser.ast.Expr;
 import com.avrosql.parser.ast.OrderItem;
+import com.avrosql.parser.ast.Position;
 import com.avrosql.parser.ast.SelectItem;
 import com.avrosql.parser.ast.SelectStatement;
 import com.avrosql.parser.exception.SyntaxException;
@@ -31,7 +32,9 @@ public final class Parser {
     private SelectStatement parseSelect() {
         cursor.expect(TokenType.SELECT);
         boolean distinct = cursor.match(TokenType.DISTINCT);
+        Token first = cursor.peek();
         boolean selectAll = cursor.match(TokenType.STAR);
+        Position starPosition = selectAll ? new Position(first.line(), first.column()) : Position.UNKNOWN;
         List<SelectItem> items = selectAll ? List.of() : cursor.commaSeparated(this::parseSelectItem);
         String table = parseFrom();
         Optional<Expr> where = parseCondition(TokenType.WHERE);
@@ -43,7 +46,8 @@ public final class Parser {
         // a lone OFFSET is left unread, so expectEndOfQuery rejects it
         Optional<Long> offset = limit.isPresent() ? parseOptionalNumber(TokenType.OFFSET) : Optional.empty();
         expectEndOfQuery();
-        return new SelectStatement(distinct, selectAll, items, table, where, groupBy, having, orderBy, limit, offset);
+        return new SelectStatement(distinct, selectAll, items, table, where, groupBy, having, orderBy, limit, offset,
+                starPosition);
     }
 
     // AS is required, so a forgotten comma ("name age") stays an error
