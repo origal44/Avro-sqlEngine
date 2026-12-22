@@ -9,6 +9,7 @@ import com.avrosql.parser.ast.Expr;
 import com.avrosql.parser.ast.In;
 import com.avrosql.parser.ast.IsNull;
 import com.avrosql.parser.ast.Position;
+import com.avrosql.parser.ast.SelectStatement;
 import com.avrosql.parser.ast.Unary;
 import com.avrosql.parser.exception.SyntaxException;
 import org.junit.jupiter.api.Test;
@@ -19,6 +20,10 @@ class ParsePositionTest {
 
     private static Expr parse(String source) throws LexicalException {
         return new ExpressionParser(new TokenCursor(new Lexer(source).tokenize())).parse();
+    }
+
+    private static SelectStatement statement(String source) throws LexicalException, SyntaxException {
+        return new Parser(new Lexer(source).tokenize()).parse();
     }
 
     private static void assertAt(int line, int column, Expr expr) {
@@ -41,6 +46,17 @@ class ParsePositionTest {
         assertAt(3, 12, b);
         assertAt(3, 7, b.left());
         assertAt(3, 14, b.right());
+    }
+
+    @Test
+    void selectAllKeepsThePositionOfItsStar() throws LexicalException, SyntaxException {
+        assertEquals(new Position(1, 8), statement("SELECT * FROM t;").starPosition());
+        assertEquals(new Position(2, 3), statement("SELECT DISTINCT\n  * FROM t;").starPosition());
+    }
+
+    @Test
+    void aSelectListHasNoStarPosition() throws LexicalException, SyntaxException {
+        assertEquals(Position.UNKNOWN, statement("SELECT a * 2, COUNT(*) FROM t;").starPosition());
     }
 
     @Test
